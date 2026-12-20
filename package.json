@@ -26,6 +26,7 @@
     "README.md",
     "LICENSE",
     "docs/ONBOARDING.md",
+    "docs/HOSTING.md",
     "docs/edge-score.md",
     "docs/locales.md"
   ],
@@ -35,6 +36,7 @@
   "scripts": {
     "mcp": "node bin/cli.js mcp",
     "start": "node bin/cli.js dashboard",
+    "serve": "node bin/cli.js serve",
     "demo": "node bin/cli.js demo",
     "test": "node --test \"test/*.test.js\""
   },

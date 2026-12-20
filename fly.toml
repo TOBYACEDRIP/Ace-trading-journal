@@ -1,12 +1,14 @@
-# fly.toml app configuration file generated for ace-trading-journal on 2026-12-20T12:45:36Z
-#
-# See https://docs.fly.io/reference/configuration for information about how to use this file.
-#
-
+# Change `app` (or set the FLY_APP repository variable used by the deploy workflow) to a globally unique name.
 app = 'ace-trading-journal'
 primary_region = 'iad'
 
 [build]
+
+[env]
+  JOURNAL_DATA_DIR = '/data'
+  PORT = '8080'
+
+# SQLite + screenshots live on this volume. A volume belongs to ONE machine, so run a single machine (--ha=false).
 [[mounts]]
   source = 'data'
   destination = '/data'
@@ -17,10 +19,16 @@ primary_region = 'iad'
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = 'stop'
+  auto_stop_machines = 'off'
   auto_start_machines = true
-  min_machines_running = 0
-  processes = ['app']
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = '10s'
+    interval = '30s'
+    method = 'GET'
+    timeout = '5s'
+    path = '/healthz'
 
 [[vm]]
   memory = '256mb'

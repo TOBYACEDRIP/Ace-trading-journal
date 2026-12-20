@@ -1,8 +1,9 @@
 // Account guard: compares today's results against the account's own limits (prop-firm style rules).
 // Estimates only — R × risk% approximates the balance change; the broker/prop firm dashboard is the source of truth.
-import { resolveAccount, round2 } from './journal.js';
+import { JournalError, resolveAccount, round2 } from './journal.js';
 
 export function checkRisk(db, accountName, date = new Date().toISOString().slice(0, 10)) {
+  if (!accountName) throw new JournalError('account is required');
   const acc = resolveAccount(db, accountName);
   const trades = db.prepare(`
     SELECT t.*, COALESCE(substr(t.chart_time, 1, 10), s.date) AS trade_date

@@ -13,6 +13,7 @@ const HELP = `agent-trading-journal — AI-agent-native trading journal (MCP ser
 Usage:
   agent-trading-journal [mcp]              run the MCP server on stdio (used by Claude Code / Codex / any MCP client)
   agent-trading-journal dashboard          start the dashboard at http://localhost:3777 (JOURNAL_PORT to change)
+  agent-trading-journal serve              hosted mode: dashboard + remote MCP at /mcp on one port (needs JOURNAL_TOKEN; see docs/HOSTING.md)
   agent-trading-journal demo               fill a separate demo data dir with synthetic trades and open the dashboard
   agent-trading-journal import <file> --account <name> [--strategy <slug>] [--dry-run]
   agent-trading-journal setup              print config snippets for Claude Code, Claude Desktop and Codex
@@ -30,6 +31,14 @@ switch (cmd) {
     const r = await startWeb();
     if (!r.ok) { console.error(`Could not start dashboard: ${r.reason}`); process.exit(1); }
     console.log(`Dashboard: ${r.url}  (Ctrl+C to stop)`);
+    break;
+  }
+  case 'serve': {
+    const { startHosted } = await import('../src/server.js');
+    try {
+      const { port } = await startHosted();
+      console.log(`Hosted journal listening on :${port} (dashboard: /, MCP: /mcp)`);
+    } catch (e) { console.error(e.message); process.exit(1); }
     break;
   }
   case 'demo': {

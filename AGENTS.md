@@ -26,6 +26,7 @@ These instructions cover two cases: an AI agent using the journal as its tool (C
 | `src/prompts.js` + `docs/ONBOARDING.md` | agent workflows / MCP prompts |
 | `src/mcp.js` | MCP server (tools, prompts, server instructions) |
 | `src/web.js` + `public/index.html` | local dashboard (vanilla JS, EN/VI) |
+| `src/server.js` | hosted mode: dashboard + remote MCP (`/mcp`) behind a token; `Dockerfile`, `fly.toml`, [docs/HOSTING.md](docs/HOSTING.md) |
 | `presets/*.json` | example strategies (same format as `export_strategy`) |
 
 - Rules of thumb:

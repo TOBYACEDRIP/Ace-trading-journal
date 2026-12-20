@@ -1,6 +1,9 @@
-node_modules/
-journal-data/
+node_modules
+.git
+journal-data
 *.db
 *.db-shm
 *.db-wal
 .env
+test
+docs/assets
