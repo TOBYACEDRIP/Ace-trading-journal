@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Hosted mode: `agent-trading-journal serve` runs the dashboard and a remote MCP endpoint (`/mcp`, Streamable HTTP) behind a token. Dockerfile, `fly.toml` and [docs/HOSTING.md](docs/HOSTING.md) for Fly.io.
+- Hosted mode: `agent-trading-journal serve` runs the dashboard and a remote MCP endpoint (`/mcp`, Streamable HTTP) behind a token. Dockerfile, `fly.toml` and [docs/HOSTING.md](docs/HOSTING.md) for Fly.io, plus a `deploy` GitHub Actions workflow that creates the app and volume and deploys without a terminal.
 - `add_screenshot` accepts `image_base64` (needed when hosted).
 - Fix: `/api/risk` without an account returns 400 instead of 500.
 

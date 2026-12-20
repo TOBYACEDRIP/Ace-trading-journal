@@ -1,0 +1,73 @@
+name: deploy
+
+# Deploys to Fly.io from GitHub, so no terminal is needed (works from a phone/tablet browser).
+# Run it from the Actions tab ("Run workflow"), or let it run on every push to main.
+#
+# One-time setup in the GitHub repo (Settings > Secrets and variables > Actions):
+#   secret   FLY_API_TOKEN  a Fly.io access token (fly.io dashboard > Tokens)
+#   secret   JOURNAL_TOKEN  your journal password: at least 16 random characters
+#   variable FLY_APP        a globally unique Fly app name (falls back to `app` in fly.toml)
+#   variable FLY_REGION     optional, e.g. iad (falls back to primary_region in fly.toml)
+# First run creates the Fly app and the data volume; later runs only redeploy.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+      JOURNAL_TOKEN: ${{ secrets.JOURNAL_TOKEN }}
+      FLY_APP_VAR: ${{ vars.FLY_APP }}
+      FLY_REGION_VAR: ${{ vars.FLY_REGION }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check configuration
+        run: |
+          missing=""
+          [ -n "$FLY_API_TOKEN" ] || missing="$missing FLY_API_TOKEN"
+          [ "${#JOURNAL_TOKEN}" -ge 16 ] || missing="$missing JOURNAL_TOKEN(>=16 chars)"
+          if [ -n "$missing" ]; then echo "::error::Missing or invalid repository secrets:$missing"; exit 1; fi
+          APP="${FLY_APP_VAR:-$(sed -n 's/^app *= *"\(.*\)".*/\1/p' fly.toml)}"
+          REGION="${FLY_REGION_VAR:-$(sed -n 's/^primary_region *= *"\(.*\)".*/\1/p' fly.toml)}"
+          echo "APP=$APP" >> "$GITHUB_ENV"
+          echo "REGION=$REGION" >> "$GITHUB_ENV"
+          echo "Deploying app '$APP' in region '$REGION'"
+
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+
+      - name: Create the app if it doesn't exist
+        run: |
+          if flyctl status -a "$APP" >/dev/null 2>&1; then echo "app exists"; else flyctl apps create "$APP"; fi
+
+      - name: Create the data volume if it doesn't exist
+        run: |
+          n=$(flyctl volumes list -a "$APP" --json | jq 'length')
+          if [ "$n" -eq 0 ]; then flyctl volumes create journal_data --size 1 --region "$REGION" -a "$APP" --yes; else echo "volume exists"; fi
+
+      - name: Set the journal token (applied by the deploy below)
+        run: flyctl secrets set JOURNAL_TOKEN="$JOURNAL_TOKEN" -a "$APP" --stage
+
+      - name: Deploy
+        run: flyctl deploy -a "$APP" --remote-only --ha=false
+
+      - name: Check it is up
+        run: |
+          for i in 1 2 3 4 5 6; do
+            if [ "$(curl -s -o /dev/null -w '%{http_code}' "https://$APP.fly.dev/healthz")" = 200 ]; then
+              echo "Live: https://$APP.fly.dev/"; exit 0
+            fi
+            sleep 10
+          done
+          echo "::error::https://$APP.fly.dev/healthz did not return 200 (see 'flyctl logs')"; exit 1

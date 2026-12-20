@@ -8,9 +8,23 @@ iPad ──▶ Safari ───────────────────�
                                               └─ SQLite + screenshots on a Fly volume (/data)
 ```
 
-## Deploy
+## Deploy from GitHub (no terminal needed)
 
-Needs [`flyctl`](https://fly.io/docs/flyctl/install/) and a Fly.io account (a card is required; a 256 MB machine plus a 1 GB volume costs a few dollars a month).
+Works from a browser on an iPad or phone. You need a [Fly.io](https://fly.io) account (a card is required; a 256 MB machine plus a 1 GB volume costs a few dollars a month).
+
+1. **Get a Fly token.** In the Fly dashboard, open your account's Tokens page and create an access token. Copy it.
+2. **Add repository secrets.** In the GitHub repo: Settings, Secrets and variables, Actions, then *New repository secret*:
+   - `FLY_API_TOKEN`: the token from step 1.
+   - `JOURNAL_TOKEN`: your journal password. Make it long and random (at least 16 characters; your password manager's generator is fine) and keep a copy: it is the dashboard password and part of the connector URL.
+3. **Add a repository variable** (same page, *Variables* tab): `FLY_APP`, a globally unique app name such as `ace-journal-7k2`. Optionally `FLY_REGION` (for example `lhr`; the default is `iad`).
+4. **Merge the pull request** that adds this workflow. GitHub only lists a manually-run workflow once it is on the default branch.
+5. **Run it.** Actions tab, *deploy*, *Run workflow*. The first run creates the Fly app and the data volume, sets the token, deploys and checks `/healthz`. The last step prints the live URL. Every later push to `main` redeploys automatically; your data stays on the volume.
+
+If a run fails, the error is in the failing step's log: a missing secret is named explicitly, and a name already taken on Fly means picking a different `FLY_APP`.
+
+## Deploy from a terminal instead
+
+Needs [`flyctl`](https://fly.io/docs/flyctl/install/).
 
 ```bash
 git clone <this repo> && cd <this repo>
@@ -55,7 +69,7 @@ The agent never calls an LLM from the server; nothing leaves the volume except w
 
 ## Operations
 
-- **Rotate the token**: `fly secrets set JOURNAL_TOKEN=<new>` (restarts the app), then update the connector URL.
+- **Rotate the token**: change the `JOURNAL_TOKEN` repository secret and re-run the *deploy* workflow (or `fly secrets set JOURNAL_TOKEN=<new>`), then update the connector URL.
 - **Back up**: Fly takes daily volume snapshots (`fly volumes snapshots list`). For a manual copy, `fly ssh sftp get /data/journal.db` while idle (and `journal.db-wal` if it exists).
 - **Logs**: `fly logs`. The server does not log request URLs itself, but Fly's proxy may, and the token is in the connector URL: treat that URL as a password.
 - **Extra dashboard languages**: put `<code>.json` files in `/data/locales` (see [locales.md](locales.md)).
