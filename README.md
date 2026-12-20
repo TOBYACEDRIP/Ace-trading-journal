@@ -84,6 +84,10 @@ MCP prompts (slash commands in clients that support them): `onboarding`, `log_tr
 - **Presets**: [`presets/`](presets) has a *starter* template (for traders without a written strategy), a trend pullback and an opening-range breakout. They're starting points to edit, not recommendations.
 - **Edge Score**: an open 0–100 composite ([docs/edge-score.md](docs/edge-score.md)), withheld under 5 trades.
 
+## Hosted mode (iPad / phone)
+
+Can't run `npx` on your device? `agent-trading-journal serve` runs the dashboard and a remote MCP endpoint on one port, protected by a token. A ready-made Dockerfile and `fly.toml` are included: see [docs/HOSTING.md](docs/HOSTING.md) for the Fly.io walkthrough.
+
 ## Data and configuration
 
 | Env var | Default | Purpose |
@@ -92,6 +96,8 @@ MCP prompts (slash commands in clients that support them): `onboarding`, `log_tr
 | `JOURNAL_DB`, `JOURNAL_SCREENSHOTS` | inside the data dir | override either path |
 | `JOURNAL_PORT` | `3777` | dashboard port (binds to `127.0.0.1` only) |
 | `JOURNAL_WEB` | unset | `1` = start the dashboard together with the MCP server |
+| `JOURNAL_TOKEN` | unset | `serve` only: the secret for the dashboard (Basic auth password) and `/mcp` (Bearer or URL token); at least 16 chars |
+| `PORT` | `8080` | `serve` only: listen port |
 | `JOURNAL_LOCALES_DIR` | `<data dir>/locales` | extra dashboard languages as `<code>.json` ([docs/locales.md](docs/locales.md)) |
 
 Back up by copying the data dir. `run_sql_readonly` and the SQLite file are yours to query.
@@ -101,6 +107,7 @@ Back up by copying the data dir. `run_sql_readonly` and the SQLite file are your
 ```text
 agent-trading-journal [mcp]            MCP server on stdio (what MCP clients run)
 agent-trading-journal dashboard        dashboard at http://localhost:3777
+agent-trading-journal serve            hosted mode: dashboard + remote MCP (needs JOURNAL_TOKEN)
 agent-trading-journal demo             demo data in a separate dir + dashboard
 agent-trading-journal import <file> --account <name> [--strategy <slug>] [--dry-run]
 agent-trading-journal setup            config snippets for Claude Code / Claude Desktop / Codex

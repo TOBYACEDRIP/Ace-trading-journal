@@ -420,19 +420,29 @@ const MAX_IMAGE_BYTES = 25 * 1024 * 1024;
 
 export function addScreenshot(db, a) {
   db.prepare('SELECT id FROM trades WHERE id = ?').get(a.trade_id) || fail(`trade_id ${a.trade_id} does not exist`);
-  const src = path.resolve(a.source_path);
-  const ext = path.extname(src).toLowerCase();
-  if (!IMAGE_EXT.has(ext)) fail(`only image files are accepted (${[...IMAGE_EXT].join(', ')})`);
-  if (!fs.existsSync(src)) fail(`file not found: ${src}`);
-  const st = fs.statSync(src);
-  if (!st.isFile()) fail(`not a file: ${src}`);
-  if (st.size > MAX_IMAGE_BYTES) fail('image larger than 25 MB');
+  let ext, data = null, src = null;
+  if (a.image_base64) {
+    ext = '.' + String(a.ext || 'png').toLowerCase().replace(/^\./, '');
+    if (!IMAGE_EXT.has(ext)) fail(`only image files are accepted (${[...IMAGE_EXT].join(', ')})`);
+    data = Buffer.from(String(a.image_base64).replace(/^data:[^,]*,/, ''), 'base64');
+    if (!data.length) fail('image_base64 is empty or not valid base64');
+    if (data.length > MAX_IMAGE_BYTES) fail('image larger than 25 MB');
+  } else {
+    if (!a.source_path) fail('give source_path or image_base64');
+    src = path.resolve(a.source_path);
+    ext = path.extname(src).toLowerCase();
+    if (!IMAGE_EXT.has(ext)) fail(`only image files are accepted (${[...IMAGE_EXT].join(', ')})`);
+    if (!fs.existsSync(src)) fail(`file not found: ${src}`);
+    const st = fs.statSync(src);
+    if (!st.isFile()) fail(`not a file: ${src}`);
+    if (st.size > MAX_IMAGE_BYTES) fail('image larger than 25 MB');
+  }
   const dir = paths().screenshots;
   fs.mkdirSync(dir, { recursive: true });
   const n = db.prepare('SELECT COUNT(*) AS n FROM attachments WHERE trade_id = ?').get(a.trade_id).n + 1;
   let filename = `trade-${a.trade_id}-${n}${ext}`;
   for (let i = 2; fs.existsSync(path.join(dir, filename)); i++) filename = `trade-${a.trade_id}-${n}-${i}${ext}`;
-  fs.copyFileSync(src, path.join(dir, filename));
+  if (data) fs.writeFileSync(path.join(dir, filename), data); else fs.copyFileSync(src, path.join(dir, filename));
   const info = db.prepare('INSERT INTO attachments (trade_id, path, caption) VALUES (?, ?, ?)').run(a.trade_id, filename, a.caption ?? null);
   return { attachment_id: Number(info.lastInsertRowid), path: filename };
 }

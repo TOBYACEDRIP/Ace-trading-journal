@@ -1,0 +1,32 @@
+# Change `app` to a globally unique name before `fly launch --no-deploy --copy-config`.
+app = "ace-trading-journal"
+primary_region = "iad"
+
+[build]
+
+[env]
+  JOURNAL_DATA_DIR = "/data"
+  PORT = "8080"
+
+# SQLite + screenshots live on this volume. A volume belongs to ONE machine, so run a single machine (fly deploy --ha=false).
+[mounts]
+  source = "journal_data"
+  destination = "/data"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = "off"
+  auto_start_machines = true
+  min_machines_running = 1
+
+  [[http_service.checks]]
+    grace_period = "10s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "256mb"

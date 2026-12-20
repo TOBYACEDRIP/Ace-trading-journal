@@ -22,8 +22,7 @@ function filtersFrom(q) {
   return f;
 }
 
-function buildApp() {
-  const db = openDb();
+export function buildApp(db = openDb()) {
   const app = new Hono();
   app.onError((e, c) => send(c, { error: e.message }, e instanceof J.JournalError ? 400 : 500));
 

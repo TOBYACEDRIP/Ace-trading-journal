@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- Hosted mode: `agent-trading-journal serve` runs the dashboard and a remote MCP endpoint (`/mcp`, Streamable HTTP) behind a token. Dockerfile, `fly.toml` and [docs/HOSTING.md](docs/HOSTING.md) for Fly.io.
+- `add_screenshot` accepts `image_base64` (needed when hosted).
+- Fix: `/api/risk` without an account returns 400 instead of 500.
+
 ## 0.1.0 (2026-09-24)
 
 First public release.
