@@ -34,7 +34,7 @@ fly auth login
 fly launch --no-deploy --copy-config
 
 # 2. a volume for the database (one machine, one volume)
-fly volumes create journal_data --size 1
+fly volumes create data --size 1
 
 # 3. the secret: long and random. Save it in your password manager.
 fly secrets set JOURNAL_TOKEN="$(openssl rand -hex 24)"

@@ -53,8 +53,8 @@ jobs:
 
       - name: Create the data volume if it doesn't exist
         run: |
-          n=$(flyctl volumes list -a "$APP" --json | jq 'length')
-          if [ "$n" -eq 0 ]; then flyctl volumes create journal_data --size 1 --region "$REGION" -a "$APP" --yes; else echo "volume exists"; fi
+          n=$(flyctl volumes list -a "$APP" --json | jq '[.[] | select(.name == "data")] | length')
+          if [ "$n" -eq 0 ]; then flyctl volumes create data --size 1 --region "$REGION" -a "$APP" --yes; else echo "volume exists"; fi
 
       - name: Set the journal token (applied by the deploy below)
         run: flyctl secrets set JOURNAL_TOKEN="$JOURNAL_TOKEN" -a "$APP" --stage

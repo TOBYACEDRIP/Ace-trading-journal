@@ -1,32 +1,36 @@
-# Change `app` to a globally unique name before `fly launch --no-deploy --copy-config`.
-app = "ace-trading-journal"
-primary_region = "iad"
+# Change `app` (or set the FLY_APP repository variable used by the deploy workflow) to a globally unique name.
+app = 'ace-trading-journal'
+primary_region = 'iad'
 
 [build]
 
 [env]
-  JOURNAL_DATA_DIR = "/data"
-  PORT = "8080"
+  JOURNAL_DATA_DIR = '/data'
+  PORT = '8080'
 
-# SQLite + screenshots live on this volume. A volume belongs to ONE machine, so run a single machine (fly deploy --ha=false).
-[mounts]
-  source = "journal_data"
-  destination = "/data"
+# SQLite + screenshots live on this volume. A volume belongs to ONE machine, so run a single machine (--ha=false).
+[[mounts]]
+  source = 'data'
+  destination = '/data'
+  auto_extend_size_threshold = 80
+  auto_extend_size_increment = '1GB'
+  auto_extend_size_limit = '10GB'
 
 [http_service]
   internal_port = 8080
   force_https = true
-  auto_stop_machines = "off"
+  auto_stop_machines = 'off'
   auto_start_machines = true
   min_machines_running = 1
 
   [[http_service.checks]]
-    grace_period = "10s"
-    interval = "30s"
-    method = "GET"
-    timeout = "5s"
-    path = "/healthz"
+    grace_period = '10s'
+    interval = '30s'
+    method = 'GET'
+    timeout = '5s'
+    path = '/healthz'
 
 [[vm]]
-  size = "shared-cpu-1x"
-  memory = "256mb"
+  memory = '256mb'
+  cpu_kind = 'shared'
+  cpus = 1
