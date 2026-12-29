@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- A bare page with the wiring done and no look. Delete what your story does not need. Nothing here is a design to keep. -->
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRODUCT. What it is in five words</title>
+<meta name="description" content="From story.md">
+<meta property="og:title" content=""><meta property="og:description" content=""><meta property="og:image" content="">
+<link rel="stylesheet" href="kit/living.css"><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#questions">Skip to the questions</a>
+<main data-living>
+
+<section data-track data-sky="#ffffff" data-say="" style="--screens:1.8">
+  <div data-pin>
+    <h1>Headline from the story</h1>
+    <p>One plain sentence. What it is, who it is for.</p>
+    <a class="btn" href="#join">The one action</a>
+    <!-- <div data-photo="#rig"><img src="img/hero.webp" width="2000" height="1125" alt="What it shows" fetchpriority="high"></div> -->
+    <!-- <div data-wave data-range=".5 1" data-colors="#...,#...,#...,#..." style="--to:#eeeeee"></div> -->
+  </div>
+</section>
+
+<section data-track data-sky="0 #eeeeee, .6 #eeeeee, .62 #111111" style="--screens:4">
+  <div data-pin>
+    <div class="fill" data-beat="0 .3" data-fade><h2>The mirror.</h2></div>
+    <div class="fill" data-beat=".3 .6" data-fade><h2>The pile-up.</h2></div>
+    <div class="fill" data-beat=".62 1"><h2 data-act="slam">The turn.</h2></div>
+  </div>
+</section>
+
+<section class="plain" data-sky="#ffffff"><p class="big" data-act="light">The reason, in forty to sixty words. They light up as you read.</p></section>
+
+<section data-track data-sky="0 #dfeffa, 1 #20264a" style="--screens:4">
+  <div data-pin class="two">
+    <ol class="steps"><li data-step data-look="#a"><h3>Morning.</h3><p>One thing it does.</p></li><li data-step data-look="#b" data-tap="#go"><h3>Noon.</h3><p>The next.</p></li><li data-step><h3>Night.</h3><p>The difference.</p></li></ol>
+    <div class="demo" data-demo data-size="800 560"><div data-ui><div id="a" style="padding:40px">Your real interface, rebuilt</div><div id="b" style="padding:40px"><button id="go">A real button</button></div></div></div>
+  </div>
+</section>
+
+<section class="plain" id="questions" data-sky="#ffffff"><h2 data-act="rise">Questions</h2><details><summary>The hardest one first</summary><p>Answer in the first sentence.</p></details></section>
+
+<section class="plain" id="join" data-sky="#111111"><h2>The first idea, changed.</h2>
+  <form><label for="mail">Your email</label><input id="mail" type="email" autocomplete="email" placeholder="you@home.com"><button class="btn">The one action</button><p role="status"></p></form>
+</section>
+</main>
+<script src="kit/living.js"></script><script src="page.js"></script>
+</body></html>

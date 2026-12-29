@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: boring-saas-tool
+expected_outcome: |
+  A story.md with a clear spine, a flow with hand-overs, all words written and no invented proof.
